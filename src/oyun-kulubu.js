@@ -1,0 +1,153 @@
+const shared = String.raw`(function(){
+"use strict";
+const mount=document.getElementById("oyun-kulubu");
+const root=mount.attachShadow({mode:"open"});
+const $=s=>root.querySelector(s);
+const els=s=>Array.from(root.querySelectorAll(s));
+const safe=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(op,data={}){
+ let res;
+ try{res=await fetch("/api/oyun/"+op,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})}catch{throw Error("İnternet bağlantını kontrol et.")}
+ const answer=await res.json();
+ if(!res.ok)throw Error(answer.error||"Tekrar dene.");
+ return answer;
+}
+const style='<style>'+":host{display:block;box-sizing:border-box;color:#182a4e;font:16px/1.45 system-ui,sans-serif;text-align:left;width:100%;margin:0 auto;user-select:text}\n*{box-sizing:border-box}h2,h3,p{margin:0}h2{font-size:clamp(23px,3.6vw,30px);line-height:1.17;letter-spacing:-1px;font-weight:900}h3{font-size:18px}\np,small{color:#526482}p{font-size:15px;margin:6px 0 12px}small{font-size:13px;display:block}\nsection{background:#fff;border:1px solid #d7e1f0;border-radius:24px;box-shadow:0 7px 0 #1b416218;padding:clamp(15px,3vw,26px)}\nbutton,input,select,textarea{font:inherit;border:1px solid #bccce3;border-radius:13px;color:inherit;background:white;padding:10px 12px;min-width:0}\nbutton{border:0;background:#eaf0fc;color:#233f81;cursor:pointer;font-weight:800;font-size:14px;min-height:43px;touch-action:manipulation}\nbutton:hover{filter:brightness(.95)}button:disabled{opacity:.6;cursor:wait}\nbutton[aria-pressed=true],.go{background:#253f83;color:white}.yellow{background:#ffca41;color:#202c55;box-shadow:0 3px #da902c}\n:focus-visible{outline:3px solid #3985d8;outline-offset:3px}\n.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}\n.tabs{display:flex;gap:5px;background:#edf2fd;border-radius:16px;padding:4px;flex:1;min-width:min(240px,100%)}\n.tabs button{flex:1;background:transparent;color:#32466a;padding:8px 4px}.tabs button[aria-pressed=true]{background:#fff;color:#1844a3;box-shadow:0 2px 4px #2b4b7b25}\nlabel{display:grid;gap:5px;font-size:15px;font-weight:750;margin:12px 0}input,textarea,select{width:100%;font-weight:500;font-size:16px}textarea{resize:vertical;min-height:80px}\n.notice{background:#fff6dd;border-radius:12px;padding:12px;color:#6d4510}\n.grid{display:grid;gap:18px;grid-template-columns:1fr 1fr;align-items:start}\n.pill{display:inline-block;padding:5px 10px;background:#deeee9;color:#06655b;border-radius:13px;font-size:13px;font-weight:800}\na{color:#264db3;font-weight:800}summary{cursor:pointer;font-weight:800;padding:12px 0}details{border-top:1px solid #dfe6f4;margin-top:14px}\n.row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #e3ebf7;font-size:15px;overflow-wrap:anywhere}.row strong{margin-left:auto;text-align:right}.row b{min-width:28px;text-align:center}\n.mine{background:#e6f8ef}.box{border-radius:15px;background:#f2f6ff;padding:14px;margin-top:12px;overflow-wrap:anywhere}\n.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{font-size:24px;min-width:46px;padding:6px}\n.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.locked{background:#edf0f5;color:#536382}\n[hidden]{display:none!important}\n@media(max-width:670px){.grid{grid-template-columns:1fr}.row{gap:4px;font-size:13px}.row strong{max-width:42%}.line>*{min-width:0}.tabs button{font-size:13px}}"+'</style>';
+`;
+
+const scoreUi = String.raw`const game=mount.dataset.game;
+const nicknames=["Mavi Şimşek","Cesur Panda","Uçan Balık","Mini Kâşif","Gülen Güneş","Hızlı Kirpi","Neşeli Kedi","Zıp Zıp","Kaptan Bulut","Yıldız Tozu","Küçük Mucit","Süper Pati"];
+const icons=["🐼","🦊","🐯","🐨","🐙","🐢","🐬","🦉"];
+const rules={
+ snake:["Her elma 10 puan. Her zorluğun listesi ayrı.",[10,"İlk Elma",100,"Elma Ustası"]],
+ flight:["Havada en uzun süre kalan pilot öne geçer.",[100,"Bulut Gezgini",600,"Usta Pilot"]],
+ rings:["Geçtiğin her halka bir puan kazandırır.",[1,"İlk Halka",20,"Gökyüzü Ustası"]],
+ chase:["En ileri bölümü bitiren önde. Eşitlikte o bölümü kısa sürede bitiren kazanır.",[1000000,"Çaylak Polis",13000000,"Şehrin Kahramanı"]],
+ mail:["Teslim ettiğin postalar her tur sonunda toplamına eklenir.",[3,"Mahalle Postacısı",100,"Süper Postacı"]],
+ school:["Her tamamlanan bölüm 100 puan. Son bölümün gidişinde ve dönüşünde köpeklere fazla yaklaşmadan yürürsen her yol için 10 puan daha alırsın. Hız puan getirmez.",[100,"Güvenli Adımlar",1300,"Trafik Kahramanı"]]
+};
+const [info,badges]=rules[game], snake=game==="snake";
+const metric=p=>!p?"—":game==="flight"?(p/10).toFixed(1).replace(".",",")+" sn":game==="rings"?p+" halka":game==="mail"?p+" posta":game==="chase"?Math.floor(p/1000000)+". bölüm · "+((200000-p%1000000)/1000).toFixed(2).replace(".",",")+" sn":p+" puan";
+const label=p=>icons[p.avatar]+" "+nicknames[p.nick]+" · "+p.code.toUpperCase();
+root.innerHTML=style+'<section><div class="line"><h2>🏆 İlk 10 oyuncu</h2><button id="top">↑ Oyuna dön</button></div><p>'+info+'</p><div class="line"><div class="tabs"><button id="week">Bu hafta</button><button id="ever">Tüm zamanlar</button></div>'+(snake?'<select aria-label="Liste zorluğu" style="width:auto" id="mode"><option value="150">Kolay</option><option value="100" selected>Orta</option><option value="70">Zor</option></select>':'')+'</div><div id="rows" aria-live="polite"></div><small id="period"></small><div class="box"><div class="line"><b id="self">Kendi sonucum</b><button id="edit" class="yellow">Sıralamaya katıl</button></div><p id="best"></p><div id="profile" hidden><label>Takma adın<select id="nick">'+nicknames.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join("")+'</select></label><div class="choices">'+icons.map((v,i)=>'<button data-avatar="'+i+'" aria-label="'+["Panda","Tilki","Kaplan","Koala","Ahtapot","Kaplumbağa","Yunus","Baykuş"][i]+'">'+v+'</button>').join("")+'</div><p>Seçtiğin ad, avatar, kısa oyuncu kodu ve sonuçların tüm oyunlarda görünür. İstediğin zaman listelerden ayrılabilirsin.</p><div class="line"><button id="save" class="go">Katıl</button><button id="hide">Listelerden ayrıl</button></div></div><small id="note" role="status"></small></div><h3 style="margin-top:18px">Rozetlerim</h3><div id="badges" class="badges"></div><p id="target"></p><small>Üyelik yok. Oyuncu kodun bu tarayıcıda saklanır. Tarayıcı verilerini silersen yeni bir oyuncu olarak başlarsın.</small><button id="refresh" style="margin-top:12px">Listeyi yenile</button></section>';
+let week=true,me=null,avatar=0,seq=0;
+const key=()=>snake?"snake"+$("#mode").value:game;
+const note=t=>$("#note").textContent=t;
+function choose(a){avatar=a;els("[data-avatar]").forEach(btn=>btn.setAttribute("aria-pressed",Number(btn.dataset.avatar)===a))}
+async function refresh(){
+ const id=++seq;
+ $("#week").setAttribute("aria-pressed",week);$("#ever").setAttribute("aria-pressed",!week);
+ $("#period").textContent=week?"Her pazartesi Türkiye saatiyle gece yarısında yeni hafta başlar.":"Her oyuncu listede bir kez yer alır.";
+ $("#rows").innerHTML="<p>Liste yükleniyor…</p>";
+ try{
+  const d=await api("board",{game:key(),week});
+  if(id!==seq)return;
+  me=d.me;
+  $("#rows").innerHTML=d.rows.map((p,i)=>'<div class="row '+(p.mine?"mine":"")+'"><b>'+(['🥇','🥈','🥉'][i]||i+1)+'</b><span>'+safe(label(p))+(p.mine?' (Sen)':'')+'</span><strong>'+metric(p.points)+'</strong></div>').join("")||'<p class="box">Henüz sıralamaya giren yok. İlk sırayı sen alabilirsin!</p>';
+  $("#self").textContent=me?.joined?label(me):"Sadece bana özel";
+  $("#best").textContent=(week?"Bu hafta · ":"Tüm zamanlar · ")+metric(d.personal);
+  $("#edit").textContent=me?.joined?"Profilim":"Sıralamaya katıl";
+  $("#badges").innerHTML=[0,2].map(i=>'<span class="pill '+(d.best>=badges[i]?'':'locked')+'">'+(d.best>=badges[i]?'🏅 ':'🔒 ')+badges[i+1]+'</span>').join("");
+  const next=d.best<badges[0]?0:d.best<badges[2]?2:-1;
+  $("#target").textContent=next===-1?"İki rozeti de kazandın!":badges[next+1]+" için hedefin "+(game==="chase"?badges[next]/1e6+". bölümü bitirmek":game==="school"?badges[next]/100+". bölümü bitirmek":metric(badges[next]))+".";
+ }catch(e){if(id===seq)$("#rows").innerHTML='<p class="notice">Liste yüklenemedi. Listeyi yenile düğmesiyle tekrar dene.</p>'}
+}
+$("#week").onclick=()=>{week=true;refresh()};$("#ever").onclick=()=>{week=false;refresh()};
+$("#edit").onclick=()=>{
+ const panel=$("#profile");panel.hidden=!panel.hidden;
+ if(!panel.hidden){$("#nick").value=me?.nick??0;choose(me?.avatar??0);$("#hide").hidden=!me?.joined;$("#save").textContent=me?.joined?"Kaydet":"Katıl";panel.scrollIntoView({block:"nearest"})}
+};
+els("[data-avatar]").forEach(btn=>btn.onclick=()=>choose(+btn.dataset.avatar));
+async function save(join){
+ try{await pending;await api("profile",{game:key(),nick:+$("#nick").value,avatar,join});$("#profile").hidden=true;note(join?"Profilin hazır. Turun bitince sonuç güncellenir.":"Sonuçların artık sadece sana görünüyor.");await refresh()}catch(e){note(e.message)}
+}
+$("#save").onclick=()=>save(true);$("#hide").onclick=()=>save(false);
+$("#refresh").onclick=refresh;
+$("#top").onclick=()=>{window.scrollTo(0,0);document.activeElement?.blur()};
+if(snake){
+ $("#mode").onchange=refresh;
+ document.getElementById("difficulty").addEventListener("change",e=>{$("#mode").value=e.target.value;refresh()});
+}
+root.addEventListener("keydown",e=>e.stopPropagation());
+let pending=Promise.resolve(),run=null;
+const message=e=>{note(e.message);jump.textContent="🏆 Puan bilgisi ↓"};
+window.BinOyun={
+ start(level=1,speed=100){
+  const active=snake?"snake"+speed:game;
+  if(snake&&$("#mode").value!==String(speed)){$("#mode").value=speed;refresh()}
+  note("");jump.textContent="🏆 İlk 10 ↓";
+  const record=run={active};
+  pending=pending.then(async()=>{
+   const r=await api("start",{game:active,level});
+   record.ticket=r.ticket;
+   if(game==="school")try{sessionStorage.setItem("bdo.run",JSON.stringify({...record,level}))}catch{}
+  }).catch(message);
+ },
+ resume(level){
+   try{const saved=JSON.parse(sessionStorage.getItem("bdo.run"));if(saved?.level===level)run=saved}catch{}
+ },
+ finish(value){
+  const record=run;run=null;
+  if(!value)return;if(!record){note("Puan kaydı için bölüme evden başla.");return}
+  pending=pending.then(async()=>{
+   if(!record.ticket)return;
+   await api("finish",{game:record.active,ticket:record.ticket,value});
+   note("Sonucun kaydedildi.");jump.textContent="🏆 Sonucum ↓";await refresh();
+  }).catch(message);
+ }
+};
+const jump=document.createElement("button");
+jump.type="button";jump.textContent="🏆 İlk 10 ↓";
+jump.style.cssText="display:inline-flex;align-items:center;justify-content:center;background:#ffdc72;color:#233257;border:1px solid #d7a331;box-shadow:0 2px 0 #b67b19;font:800 14px system-ui;padding:6px 11px;border-radius:12px;cursor:pointer;min-height:36px;white-space:nowrap;width:auto;margin:5px auto";
+jump.onclick=()=>{mount.scrollIntoView({block:"start"});refresh()};
+const spot=document.querySelector(game==="school"?".notes":snake?".info":".top");
+if(game==="school"){spot.prepend(jump);jump.style.margin="0";jump.style.minHeight="29px";jump.style.padding="2px 8px";jump.style.fontSize="13px";}else if(snake)spot.before(jump);else {spot.style.flexWrap="wrap";spot.append(jump)}
+refresh();
+})();`;
+
+const ideaUi = String.raw`root.innerHTML=style+'<div class="grid"><section><span class="pill">Oyun atölyesi</span><h2 style="margin-top:10px">Hayalimdeki oyunu yap</h2><p>Bir oyun hayal et ve Ömer Ali’ye anlat. Belki sıradaki oyun senin fikrinden doğar!</p><form><label>Oyunun adı ne olsun?<input name="title" required minlength="2" maxlength="50" placeholder="Örneğin Bulut Postanesi"></label><label>Oyunda neler yapalım?<textarea name="story" required minlength="8" maxlength="340" placeholder="Uçan bisikletle bulutlara mektup götürelim."></textarea></label><label>Hangi eğlenceli engeller olsun?<textarea name="obstacles" required maxlength="190" placeholder="Rüzgâr bizi yavaşlatsın."></textarea></label><p class="notice">Sadece oyunu anlat. Adını, okulunu, adresini veya telefonunu yazma.</p><button class="yellow">💡 Fikrimi gönder</button><p id="answer" role="status"></p><small>Mesajını yalnızca site yöneticisi görür. Seçilirse oyuna verilen başlık ve aşama yayımlanır.</small></form></section><section><h2>Ömer Ali’nin seçtikleri</h2><p>Seçilen fikirleri buradan takip edebilirsin.</p><div id="cards" aria-live="polite">Yükleniyor…</div><div class="box"><h3>Bir fikir nasıl oyuna dönüşür?</h3><p>💡 Fikir seçildi</p><p>🛠️ Oyun hazırlanıyor</p><p>🎮 Oyun yayında</p></div></section></div>';
+const form=$("form"),ans=$("#answer");
+form.onsubmit=async e=>{
+ e.preventDefault();const btn=$("form button");btn.disabled=true;ans.textContent="Gönderiliyor…";
+ try{await api("idea",Object.fromEntries(new FormData(form)));form.reset();ans.textContent="Fikrin ulaştı! Seçilirse Ömer Ali’nin seçtiklerinde görebilirsin."}
+ catch(e){ans.textContent=e.message}finally{btn.disabled=false}
+};
+api("selected").then(d=>$("#cards").innerHTML=d.items.map(item=>'<div class="box"><h3>'+safe(item.title)+'</h3><p>'+["","💡 Fikir seçildi","🛠️ Oyun hazırlanıyor","🎮 Oyun yayında"][item.status]+'</p>'+(item.status===3&&/^\/oyunlar\/[a-z0-9-]+\/$/.test(item.link)?'<a href="'+safe(item.link)+'">Oyunu aç →</a>':'')+'</div>').join("")||'<p class="notice">İlk seçimi bekliyoruz. Senin nasıl bir oyun fikrin var?</p>').catch(()=>$("#cards").textContent="Seçilen fikirler şu an yüklenemedi.");
+})();`;
+
+const manager = String.raw`root.innerHTML=style+'<section><h2>Fikir kutusu</h2><p>Bin Dolu Oyun · Yalnızca site yöneticisi</p><form><label>Yönetim anahtarı<input required type="password" autocomplete="off" minlength="48" maxlength="48"></label><button class="go">Fikirleri getir</button></form><p role="status"></p><div id="list"></div></section>';
+const status=$("[role=status]");
+async function update(fields={}){
+ status.textContent="Yükleniyor…";
+ try{
+  const {items}=await api("review",{...fields,key:$("input").value.trim()});
+  status.textContent=items.length?"Özel metinleri yayımlama. Yalnızca kontrol ettiğin oyun başlığını yaz.":"Bekleyen veya seçilen fikir yok.";
+  $("#list").innerHTML=items.map(row=>'<article class="box" data-id="'+row.id+'"><small>'+new Date(row.created).toLocaleDateString("tr-TR")+'</small><h3>'+safe(row.title)+'</h3><p>'+safe(row.story)+'</p><p>Engeller · '+safe(row.obstacles)+'</p><label>Yayımlanacak oyun adı<input maxlength="50" value="'+safe(row.public_title)+'"></label><label>Aşama<select>'+["Özel · Beklemede","Fikir seçildi","Oyun hazırlanıyor","Oyun yayında"].map((s,i)=>'<option value="'+i+'" '+(i===row.status?"selected":"")+'>'+s+'</option>').join("")+'</select></label><label>Yayımdaki oyunun adresi<input placeholder="/oyunlar/yilan/" value="'+safe(row.link)+'"></label><div class="line"><button class="go">Kaydet</button><button class="del">Fikri sil</button></div><small role="alert"></small></article>').join("");
+ }catch(e){status.textContent=e.message;$("#list").textContent=""}
+}
+$("form").onsubmit=e=>{e.preventDefault();update()};
+$("#list").onclick=e=>{
+ const card=e.target.closest("article");if(!card||e.target.tagName!=="BUTTON")return;
+ const del=e.target.classList.contains("del");
+ if(del&&!confirm("Fikir kalıcı olarak silinsin mi?"))return;
+ const [title,link]=card.querySelectorAll("input");
+ const stage=+card.querySelector("select").value;
+ if(!del&&stage>0&&!title.value.trim()){card.querySelector("small[role]").textContent="Önce yayımlanacak başlığı yaz.";return}
+ update({id:+card.dataset.id,label:title.value.trim(),status:del?-1:stage,link:link.value.trim()});
+};
+})();`;
+
+function widget(script,game=""){
+  return '<div id="oyun-kulubu" data-game="'+game+'" style="display:block;width:min('+(game?"820px,95%":"100%,1120px")+');margin:24px auto 44px;scroll-margin-top:16px"></div><script>'+shared+script+'</script>';
+}
+export function withScores(html,game){
+  const widgetHtml=widget(scoreUi,game);
+  // Mount after the controls, before any game initialization or checkpoint restore.
+  return html.replace("<script>",()=>widgetHtml+"<script>");
+}
+export function withIdeas(html){
+  return html.replace('<a href="#nasil-yapiliyor">Nasıl yapıyoruz?</a>','<a href="#oyun-kulubu">Fikrini gönder</a>')
+    .replace('Oyun köşesine göz at</a>', 'Oyun köşesine göz at</a> <a class="primary-link" style="background:#ffce56;color:#172342;margin-top:12px" href="#oyun-kulubu">💡 Oyun fikrini gönder</a>')
+    .replace('<section class="process-section"',()=>widget(ideaUi)+'<section class="process-section"');
+}
+export const reviewPage='<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Fikir kutusu | Bin Dolu Oyun</title></head><body style="margin:auto;max-width:720px;padding:12px;background:#eef4ff">'+widget(manager)+'</body></html>';

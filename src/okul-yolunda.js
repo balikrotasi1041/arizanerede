@@ -470,7 +470,10 @@ function moveCars(dt){
 function lights(enabled){
   $("street").style.cssText=enabled?"--go:#2fea86;--goMark:#0c493a;--stop:#48556b;--stopMark:#687892":"";
 }
+let calmLeg=true, morningBonus=0;
 function buildLeg(index,home,prepare){
+  calmLeg=true;
+  if(!home && !prepare)window.BinOyun?.start(index);
   level=index;back=home;mode=prepare?"prep":"walk";
   const [name,count,budget,items]=chapters[level-1];
   map=neighbourhood(count);
@@ -605,6 +608,7 @@ function stepCrossing(dt){
   }
 }
 function startChase(o){
+  calmLeg=false;
   dog=o;
   o.halo.style.display="none";o.body.firstElementChild.classList.add("runDog");
   o.age=0;o.limit=level<6?3.5:level<10?4:4.5;
@@ -725,11 +729,14 @@ function timeout(){
 function arrive(){
   const badge='<svg class="ic award" aria-hidden="true"><use href="#star"/></svg>';
   if(!back){
+    morningBonus=Number(calmLeg);
+    try{sessionStorage.setItem("bdo.morning",String(morningBonus))}catch{}
     if(level===done+1){homeward=level;save()}
     tune([660,880,660,880],.21);
     openPanel("Zilden önce yetiştin!","<p>Ömer Ali okulda. Montu ve çantası yanında.</p><p>Dersler bitti. Şimdi aynı kurallarla eve dön.</p>","Eve dön",()=>buildLeg(level,true,false));
     return;
   }
+  window.BinOyun?.finish(morningBonus+Number(calmLeg));
   done=Math.max(done,level);
   if(homeward===level)homeward=0;
   save();tune([523,659,784,1047],.15);
@@ -829,7 +836,7 @@ window.addEventListener("blur",()=>{clearInput();pause()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){clearInput();pause()}});
 window.addEventListener("resize",resize);
 restore();soundIcon();
-if(back)homeward=level;
+if(back){homeward=level;window.BinOyun?.resume(level);try{morningBonus=Number(sessionStorage.getItem("bdo.morning"))===1?1:0}catch{}}
 buildLeg(level,back,!back);
 if(back)openPanel("Okul çıkışı","Dersler bitti. Geçitleri kullanarak Ömer Ali’yi eve götür.","Eve dön",null);
 requestAnimationFrame(frame);
