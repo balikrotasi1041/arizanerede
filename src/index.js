@@ -110,9 +110,9 @@ export default {async fetch(request,env={}){
   if(url.hostname==="www.arizanerede.com")return redirect(`${SITE_ORIGIN}${url.pathname}${url.search}`);
 
   if(url.hostname==="bindoluoyun.com"){
-    if(path==="/robots.txt")return new Response("User-agent: *\\nAllow: /\\nSitemap: https://bindoluoyun.com/sitemap.xml\\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://bindoluoyun.com/sitemap.xml\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
     if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
-    if(path==="/")return html(renderHome());
+    if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return html(renderGamePortal());
     if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return html(snakeGameHtml);
     return html(renderGameNotFound(),404);
   }
@@ -147,7 +147,7 @@ export default {async fetch(request,env={}){
   }
   if(path==="/health")return new Response(JSON.stringify({status:"ok",release:"v0.9-stable-indexing",seoRolloutStage:SEO_ROLLOUT_STAGE,deviceTypes:deviceTypes.length,brands:brands.length,indexableBrandPairs:deviceTypes.reduce((n,d)=>n+brands.filter(b=>b.deviceTypes.includes(d.slug)&&isBrandIndexable(d.slug,b.slug)).length,0),supportOnlyPairs:deviceTypes.reduce((n,d)=>n+brands.filter(b=>b.deviceTypes.includes(d.slug)&&!isBrandIndexable(d.slug,b.slug)).length,0),families:families.length,indexableFamilies:indexableFamilies.length,models:models.length,indexableModels:indexableModels.length,symptomClusters:indexableModels.reduce((n,m)=>n+m.symptomClusters.length,0),verifiedIssues:issues.length,indexableIssues:indexableIssues.length,stagedIssues:issues.length-indexableIssues.length,indexableEditorialGuides:indexableEditorialGuides.length,indexableServiceGuides:indexableServiceGuides.length,adminAccessReady:env?.ADMIN_ACCESS_READY==="true"}),{headers:securityHeaders(new Headers({"content-type":"application/json; charset=utf-8","cache-control":"no-store"}))});
   if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return html(snakeGameHtml);
-  if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return html(renderGamePortal());
+  if(path==="/")return html(renderHome());
   if(path==="/kaynak-politikasi/")return html(renderPolicy());
   if(path==="/servis-garanti-haklari/")return html(renderServiceRights());
   if(path==="/ara"||path==="/ara/"){const q=(url.searchParams.get("q")||"").slice(0,140);return html(renderSearch(q,search(q)));}
