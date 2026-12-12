@@ -63,9 +63,25 @@ h2{font-weight:950;font-size:1.68rem;line-height:1.1;letter-spacing:-.8px;margin
 #pin,.floaty{animation:bob 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.walk{--leg:stride;--bob:hop}.legL,.legR{animation:var(--leg,none) .24s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}.legR{animation-delay:-.24s}.body{animation:var(--bob,none) .25s ease-in-out infinite alternate}.runDog{animation:hop .25s ease-in-out infinite alternate}.tail{transform-origin:-21px -20px;animation:wag .52s ease-in-out infinite alternate}.eyes{transform-origin:0 -52px;animation:blink 3.45s infinite}.wearBag{display:var(--pack,none)}.wearCoat{display:var(--coat,none)}
 @keyframes bob{50%{transform:translateY(-6px)}}@keyframes stride{from{transform:rotate(-27deg)}to{transform:rotate(28deg)}}@keyframes hop{to{transform:translateY(-3px)}}@keyframes wag{to{transform:rotate(-36deg)}}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+.level{min-width:0}#district{overflow:hidden;text-overflow:ellipsis}
+@media(min-width:751px){
+  #cross{padding-inline:9px;min-width:195px}
+}
+@media(min-width:751px) and (max-height:870px){
+  main{padding:8px 0 4px;width:min(1180px,96%,max(830px,calc((100svh - 272px)*2.09)))}
+  header{margin-bottom:10px}.tools button{height:38px;width:38px}
+  .hud{height:52px;padding-inline:15px}
+  .prep,.drive{min-height:0;padding:9px 15px 13px;gap:10px}
+  .prep{min-height:100px}.drive{padding-block:6px 10px}
+  #stick{height:94px;width:164px}.notes{margin-top:19px}
+  .gear{padding-inline:7px 11px;gap:6px}
+}
 @media(max-width:960px){
   .prep,.drive{gap:9px;padding-inline:12px}.gear{font-size:.96rem;padding:0 10px 0 5px;gap:5px}.item{width:40px}.action{min-width:128px}.hud{padding-inline:12px}#district{display:none}.prompt span{font-size:.85rem}
   .stage{aspect-ratio:auto;height:clamp(320px,55svh,455px)}
+}
+@media(min-width:751px) and (min-height:561px) and (max-height:680px){
+  .stage{aspect-ratio:auto;height:calc(100svh - 272px)}
 }
 @media(max-width:750px){
   main{width:97%;padding-block:9px 7px}.game{border-radius:20px;border-width:2.5px}header{display:flex;justify-content:space-between;margin:0 3px 10px}header a span{display:none}header a .ic{width:30px;height:30px}h1{font-size:clamp(1.06rem,3.9vw,1.55rem);letter-spacing:-.8px}h1 span{display:inline-block}.tools{gap:5px}.tools button{width:36px;height:36px;border-radius:12px}.tools .ic{width:19px;height:19px}
@@ -79,6 +95,9 @@ h2{font-weight:950;font-size:1.68rem;line-height:1.1;letter-spacing:-.8px;margin
 }
 @media(max-width:510px){
   h1 span{display:block}h1{letter-spacing:-.6px;flex:1;padding-left:4px}.gear{font-size:.88rem;min-width:0;gap:4px;padding:0 5px}.item{width:34px}.tick{width:19px;height:19px;flex:none}#dogLabel{font-size:0}#dogLabel:after{content:"Kaçış";font-size:.83rem}
+}
+@media(max-width:425px){
+  .level .ic{display:none}.hud{grid-template-columns:1fr 35% 1fr;padding-inline:7px}
 }
 @media(max-width:375px){
   .level .ic,.clock .ic,.tick,#chase svg{display:none}#stick{width:145px}#cross .ic{display:none}.drive,.prep{padding-inline:6px}.gear{font-size:.84rem}.tools button{width:32px}
@@ -94,6 +113,13 @@ h2{font-weight:950;font-size:1.68rem;line-height:1.1;letter-spacing:-.8px;margin
   .gear,.action{height:53px;font-size:.91rem;min-width:0;gap:4px;padding:0 9px}.item{width:30px;height:34px}.tick{display:none}.prompt{width:auto;text-align:left}.prompt b,.advice b{font-size:1rem}.prompt span,.advice span{font-size:.85rem}#stick{width:138px;height:82px}#cross{width:135px;min-width:110px;height:52px;font-size:.9rem}#cross .ic,.action .ic{display:none}
 }
 @media(max-width:650px) and (orientation:landscape){.prompt span,.clock .ic,.gear .item{display:none}.level{font-size:.78rem}}
+
+.autumn #leaf stop:first-child{stop-color:#ffea81}
+.autumn #leaf stop:nth-child(2){stop-color:#ffb14b}
+.autumn #leaf stop:last-child{stop-color:#e6773a}
+.autumn #tree path:nth-child(4){stroke:#b85136;fill:#d5743c}
+.autumn #tree path:nth-child(6){stroke:#fff0a1}
+.autumn #tree path:nth-child(7){stroke:#e47d32}
 </style>
 </head>
 <body>
@@ -201,7 +227,39 @@ function neighbourhood(count){
   return {width,crossings,stops};
 }
 
-function drawStreet(map,back){
+function skyDetails(width,day){
+  let sky="";
+  for(let x=0;x<width;x+=1120){
+    if(day===2||day===10){
+      // The rain has stopped. Draw the rainbow behind the distant houses and hills.
+      const bands=["#fa776c","#ffac56","#ffdf66","#64d892","#5dbbfa","#a792fc"];
+      sky+='<g opacity=".82" transform="translate('+(x+478)+' 160)">';
+      for(let i=0;i<bands.length;i++){
+        const r=139-9*i;
+        sky+='<path d="M-'+r+' 0 A'+r+' '+r+' 0 0 1 '+r+' 0" stroke="'+bands[i]+'" stroke-width="9.4" fill="none"/>';
+      }
+      sky+='</g>';
+    }
+    if([4,6,7,8,13].includes(day)){
+      const kx=x+270+(day*95)%310, ky=day%2?39:57;
+      sky+='<g transform="translate('+kx+' '+ky+') rotate(-14)"><path d="M0 17q25 24 8 45t16 56" stroke="#63708a" fill="none" stroke-width="1.6"/><path d="M-16-1 0-20 16-1 0 20Z" fill="#fc695d" stroke="#964349" stroke-width="2"/><path d="M0-20 16-1H0V20L-16-1H0" fill="#ffde55"/><path d="M7 32l14-4 2 10ZM3 50l13-8 5 9Z" fill="#fc695d"/></g>';
+    }
+    if(day===12||day===13){
+      const palette=["#ff634f","#ffca40","#1ac3a5","#5387f3","#ee7599"];
+      for(let i=0;i<4;i++){
+        const start=x+i*280;
+        sky+='<path d="M'+start+' 0q140 87 280 0" stroke="#416487" fill="none" stroke-width="2.4"/>';
+        for(let j=0;j<10;j++){
+          const t=(j+.5)/10, y=174*t*(1-t);
+          sky+='<path d="M-11 0H11L0 19Z" fill="'+palette[(i+j)%5]+'" transform="translate('+(start+t*280)+' '+y+') rotate('+Math.atan(.62*(1-2*t))*57.3+')"/>';
+        }
+      }
+    }
+  }
+  return sky;
+}
+
+function drawStreet(map,back,day=3){
   const {width:W,crossings:cross}=map;
   const use=(item,x,y,scale=1,extra="")=>'<use href="#'+item+'" transform="translate('+x+' '+y+') scale('+scale+')" '+extra+'/>';
   const box=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
@@ -211,6 +269,7 @@ function drawStreet(map,back){
     for(const [cx,y,scale] of [[-30,18,.8],[206,33,.93],[478,16,.62],[757,48,.87],[1040,21,.7]])v+=use("cloud",x+cx,y,scale);
     v+=use("swallow",x+384,45,.8)+use("swallow",x+408,35,.63)+use("swallow",x+890,41,.72);
   }
+  v+=skyDetails(W,day);
   for(let i=0;i<W+210;i+=180){
     v+='<ellipse cx="'+i+'" cy="198" rx="188" ry="'+(97+(i%8)*4)+'" fill="'+(back?"#c3bcb0":"#83d8c5")+'"/>';
   }
@@ -423,7 +482,8 @@ function buildLeg(index,home,prepare){
   $("player").classList.remove("walk");
   $("prep").hidden=!prepare;$("drive").hidden=prepare;$("pause").disabled=prepare;
   $("town").setAttribute("aria-label",name+". "+(back?"Okuldan eve":"Evden okula")+". "+count+" yaya geçidi.");
-  $("street").innerHTML=drawStreet(map,back);
+  $("town").classList.toggle("autumn",level===5||level===9||level===11);
+  $("street").innerHTML=drawStreet(map,back,level);
   $("effect").innerHTML="";lights(false);makeCars();createHazards(items);
   textOf("stage","Bölüm "+level+" / "+lastChapter);textOf("district",name);
   textOf("keys",prepare?"Hazırlanmak için montu ve çantayı seç.":"Ok tuşları veya WASD ile yürü. Boşlukla yolu kontrol et ve geç.");
