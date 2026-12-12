@@ -6,6 +6,7 @@ const ALLOWED_HOSTS = new Set(["arizanerede.com","www.arizanerede.com"]);
 function analyticsResponse(request,response,env) {
   const url=new URL(request.url);
   const contentType = response.headers.get("content-type") || "";
+  if (url.pathname==="/"||url.pathname==="/oyunlar"||url.pathname.startsWith("/oyunlar/")) return response;
   if (url.pathname==="/admin"||url.pathname.startsWith("/admin/")||!contentType.includes("text/html")) return response;
 
   const ga = String(env?.GA_MEASUREMENT_ID || "").replace(/[^A-Za-z0-9-]/g, "");
