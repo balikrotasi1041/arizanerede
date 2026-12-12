@@ -1,7 +1,7 @@
 import app from "./index.js";
 
 const INDEXNOW_KEY = "4263b010f9dddf31bf1b4023a3d6a82d";
-const ALLOWED_HOSTS = new Set(["arizanerede.com","www.arizanerede.com"]);
+const ALLOWED_HOSTS = new Set(["arizanerede.com","www.arizanerede.com","bindoluoyun.com","www.bindoluoyun.com"]);
 
 function analyticsResponse(request,response,env) {
   const url=new URL(request.url);
