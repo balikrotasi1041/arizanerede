@@ -25,6 +25,9 @@
       "custom_domain": true
     }
   ],
+  "d1_databases": [
+    { "binding": "BDO", "database_name": "bindoluoyun", "database_id": "b0ad887d-6621-46c0-917f-b832b28d4e46" }
+  ],
   "vars": {
     "GA_MEASUREMENT_ID": "G-CEBVEYWRRK",
     "CLARITY_PROJECT_ID": "y723n09w80",
