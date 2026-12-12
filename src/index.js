@@ -5,8 +5,9 @@ import {
   deviceTypeBySlug, brandBySlug, familyByKey, modelByKey, issueByKey,
   pathForDeviceType, pathForBrand, pathForFamily, pathForModel, pathForIssue, normalize
 } from "./catalog.js";
+import { renderGamePortal } from "./game-portal.js";
 import {
-  renderHome, renderDeviceType, renderBrand, renderFamily, renderModel, renderIssue, renderSearch,
+  renderDeviceType, renderBrand, renderFamily, renderModel, renderIssue, renderSearch,
   renderPolicy, renderServiceRights, renderEditorialGuide, renderServiceGuide, render404,
   pathForEditorialGuide,pathForServiceGuide
 } from "./ui.js";
@@ -129,7 +130,7 @@ export default {async fetch(request,env={}){
     return body?new Response(body,{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))}):securityResponse(404);
   }
   if(path==="/health")return new Response(JSON.stringify({status:"ok",release:"v0.9-stable-indexing",seoRolloutStage:SEO_ROLLOUT_STAGE,deviceTypes:deviceTypes.length,brands:brands.length,indexableBrandPairs:deviceTypes.reduce((n,d)=>n+brands.filter(b=>b.deviceTypes.includes(d.slug)&&isBrandIndexable(d.slug,b.slug)).length,0),supportOnlyPairs:deviceTypes.reduce((n,d)=>n+brands.filter(b=>b.deviceTypes.includes(d.slug)&&!isBrandIndexable(d.slug,b.slug)).length,0),families:families.length,indexableFamilies:indexableFamilies.length,models:models.length,indexableModels:indexableModels.length,symptomClusters:indexableModels.reduce((n,m)=>n+m.symptomClusters.length,0),verifiedIssues:issues.length,indexableIssues:indexableIssues.length,stagedIssues:issues.length-indexableIssues.length,indexableEditorialGuides:indexableEditorialGuides.length,indexableServiceGuides:indexableServiceGuides.length,adminAccessReady:env?.ADMIN_ACCESS_READY==="true"}),{headers:securityHeaders(new Headers({"content-type":"application/json; charset=utf-8","cache-control":"no-store"}))});
-  if(path==="/")return html(renderHome());
+  if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return html(renderGamePortal());
   if(path==="/kaynak-politikasi/")return html(renderPolicy());
   if(path==="/servis-garanti-haklari/")return html(renderServiceRights());
   if(path==="/ara"||path==="/ara/"){const q=(url.searchParams.get("q")||"").slice(0,140);return html(renderSearch(q,search(q)));}
