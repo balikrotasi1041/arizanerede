@@ -5,10 +5,10 @@ import {
   deviceTypeBySlug, brandBySlug, familyByKey, modelByKey, issueByKey,
   pathForDeviceType, pathForBrand, pathForFamily, pathForModel, pathForIssue, normalize
 } from "./catalog.js";
-import { renderGamePortal } from "./game-portal.js";
+import { renderGamePortal, renderGameNotFound } from "./game-portal.js";
 import { snakeGameHtml } from "./yilan-oyunu.js";
 import {
-  renderDeviceType, renderBrand, renderFamily, renderModel, renderIssue, renderSearch,
+  renderHome, renderDeviceType, renderBrand, renderFamily, renderModel, renderIssue, renderSearch,
   renderPolicy, renderServiceRights, renderEditorialGuide, renderServiceGuide, render404,
   pathForEditorialGuide,pathForServiceGuide
 } from "./ui.js";
@@ -106,7 +106,22 @@ export default {async fetch(request,env={}){
   if(isSensitiveScanPath(url.pathname)&&!url.pathname.startsWith("/admin/"))return securityResponse(404);
   if(!["GET","HEAD"].includes(request.method))return securityResponse(405);
   let path;try{path=decodeURIComponent(url.pathname)}catch{return securityResponse(400)}
+  if(url.hostname==="www.bindoluoyun.com")return redirect(`https://bindoluoyun.com${url.pathname}${url.search}`);
   if(url.hostname==="www.arizanerede.com")return redirect(`${SITE_ORIGIN}${url.pathname}${url.search}`);
+
+  if(url.hostname==="bindoluoyun.com"){
+    if(path==="/robots.txt")return new Response("User-agent: *\\nAllow: /\\nSitemap: https://bindoluoyun.com/sitemap.xml\\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/")return html(renderHome());
+    if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return html(snakeGameHtml);
+    return html(renderGameNotFound(),404);
+  }
+
+  if(url.hostname==="arizanerede.com"&&path==="/")return html(renderHome());
+  if(url.hostname==="arizanerede.com"&&path==="/oyunlar")return redirect(`https://bindoluoyun.com/${url.search}`);
+  if(url.hostname==="arizanerede.com"&&path==="/oyunlar/")return redirect(`https://bindoluoyun.com/${url.search}`);
+  if(url.hostname==="arizanerede.com"&&path==="/oyunlar/yilan")return redirect(`https://bindoluoyun.com/oyunlar/yilan/${url.search}`);
+  if(url.hostname==="arizanerede.com"&&path==="/oyunlar/yilan/")return redirect(`https://bindoluoyun.com/oyunlar/yilan/${url.search}`);
 
   const canonicalPath=canonicalRedirectFor(path);
   if(canonicalPath)return redirect(`${SITE_ORIGIN}${canonicalPath}${url.search}`);
