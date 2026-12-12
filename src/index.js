@@ -10,6 +10,7 @@ import { snakeGameHtml } from "./yilan-oyunu.js";
 import { airplaneGameHtml } from "./ucak-oyunu.js";
 import { airplaneSimulatorHtml } from "./ucak-simulator.js";
 import { thiefChaseHtml } from "./hirsiz-kovalamaca.js";
+import { postaciGameHtml } from "./postaci-oyunu.js";
 import {
   renderHome, renderDeviceType, renderBrand, renderFamily, renderModel, renderIssue, renderSearch,
   renderPolicy, renderServiceRights, renderEditorialGuide, renderServiceGuide, render404,
@@ -114,12 +115,13 @@ export default {async fetch(request,env={}){
 
   if(url.hostname==="bindoluoyun.com"){
     if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://bindoluoyun.com/sitemap.xml\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
-    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
     if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return html(renderGamePortal());
     if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return html(snakeGameHtml);
     if(path==="/oyunlar/ucak-oyunu"||path==="/oyunlar/ucak-oyunu/")return html(airplaneGameHtml);
     if(path==="/oyunlar/ucak-simulatoru"||path==="/oyunlar/ucak-simulatoru/")return html(airplaneSimulatorHtml);
     if(path==="/oyunlar/hirsiz-kovalamaca"||path==="/oyunlar/hirsiz-kovalamaca/")return html(thiefChaseHtml);
+    if(path==="/oyunlar/postaci-oyunu"||path==="/oyunlar/postaci-oyunu/")return html(postaciGameHtml);
     return html(renderGameNotFound(),404);
   }
 
