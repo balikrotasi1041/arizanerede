@@ -4,8 +4,8 @@ export const airplaneSimulatorHtml = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11264a">
-<meta name="description" content="Uçağı yönlendir, halkalardan geç ve uçuş sürene beş saniye ekle.">
-<title>Uçak Simülatörü | Bin Dolu Oyun</title>
+<meta name="description" content="Halka geçişli uçak simülatörünü ücretsiz oyna. Uçağı yönlendir, halkalardan geç ve süre kazan; telefonda veya bilgisayarda oynanır.">
+<title>Uçak Simülatörü Oyna Ücretsiz | Bin Dolu Oyun</title>
 <link rel="canonical" href="https://bindoluoyun.com/oyunlar/ucak-simulatoru/">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#edf3ff;color:#182846;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px}main{width:min(960px,100%)}a{color:#415b91;text-decoration:none;font-weight:700}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}h1{margin:4px 0;color:#122b55;font-size:clamp(26px,5vw,38px)}.stats{display:flex;gap:9px;flex-wrap:wrap}.stats span{background:#fff;border:1px solid #dbe4f5;border-radius:12px;padding:7px 12px;font-weight:750}.frame{background:#101b36;border:3px solid #263e70;border-radius:18px;overflow:hidden;box-shadow:0 12px 32px #18284625}canvas{display:block;width:100%;height:auto;touch-action:none}.bar{display:flex;justify-content:center;padding:14px 8px}.bar button,.pad button{border:0;border-radius:12px;background:#193d68;color:#fff;font-size:16px;font-weight:800;padding:12px 20px;cursor:pointer;touch-action:none}.bar button:hover,.pad button:hover{background:#2b5a8f}.help{margin:0;color:#536781;text-align:center;font-size:14px}.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:7px;justify-content:center;padding:14px 0 8px}.pad button{padding:0;font-size:21px}.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}.status{min-height:24px;text-align:center;color:#254c78;font-weight:700}
