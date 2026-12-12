@@ -116,8 +116,17 @@ export async function gamesApi(request,env){
       }
     }
     if(operation==="profile"){
-      if(!okInt(b.nick,0,11)||!okInt(b.avatar,0,7)||typeof b.join!=="boolean")return error();
-      await q("INSERT INTO profiles VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET nick=excluded.nick,avatar=excluded.avatar,joined=excluded.joined",id,b.nick,b.avatar,+b.join,now).run();
+      if(!okInt(b.avatar,0,7)||typeof b.join!=="boolean")return error();
+      if(!b.join){
+        await q("UPDATE profiles SET joined=0 WHERE id=?",id).run();
+        return reply({ok:true},200,sid);
+      }
+      const nick=typeof b.nick==="string"?b.nick.normalize("NFC").trim().replace(/ +/g," "):b.nick;
+      // Existing clients can still submit their original preset index.
+      if(!okInt(nick,0,11) && !(typeof nick==="string" && nick.length>=2 && nick.length<=24 &&
+        /^[\p{L}\p{N} _-]+$/u.test(nick) && /\p{L}/u.test(nick) && !hasContact(nick) && !/\d{5}/.test(nick)))
+        return error("2–24 karakterlik bir rumuz yaz. Harf, rakam, boşluk, kısa çizgi veya alt çizgi kullan. Kişisel bilgi ekleme.");
+      await q("INSERT INTO profiles VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET nick=excluded.nick,avatar=excluded.avatar,joined=excluded.joined",id,nick,b.avatar,+b.join,now).run();
       return reply({ok:true},200,sid);
     }
     if(operation==="start"){
