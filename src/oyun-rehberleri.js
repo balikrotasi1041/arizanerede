@@ -1,4 +1,13 @@
 export const guides={
+  "memory": {
+  "title": "Ömer Ali’nin Hafıza Bahçesi",
+  "paras": [
+    "Ömer Ali’nin Hafıza Bahçesi, çocuklar için hazırlanmış tek kişilik bir resim eşleştirme oyunudur. İlk durakta küçük bir bahçe seni bekler. Yaprak desenli kapakların altında iki kedi ve iki tavşan saklanır. Aynı resmi taşıyan iki kartı açtığında ikisi de görünür kalır. Bahçedeki bütün çiftleri bulunca bir sonraki durağa geçersin. On üç bölüm boyunca meyve sepetinden müzik odasına, orman yürüyüşünden uzay atölyesine kadar farklı yerleri keşfedersin.",
+    "Başlamak için “Kartları karıştır ve başla” düğmesini seç. Telefonda bir karta dokun, sonra ona benzediğini düşündüğün ikinci kartı aç. Bilgisayarda fareyi kullanabilir veya Tab tuşuyla karta gelip Enter ya da boşluk tuşuna basabilirsin. Resimler farklıysa yerlerine dikkat et: Kartlar kısa bir beklemeden sonra kendiliğinden kapanır. Örneğin sol üstte elma, sağ altta armut gördüysen bir sonraki elmada hangi köşeye döneceğini biliyorsun. Son çifti bulunca “Sonraki bölüm” düğmesiyle devam edebilirsin.",
+    "Bu oyunda geri sayım yoktur. Çocuk bir kartı açtıktan sonra ikincisini seçmeden önce resmi inceleyebilir veya üzerindeki adı bir yetişkinle okuyabilir. Yanlış seçimde can kaybetmez ve bölüm başa dönmez. İlk bölümde yalnızca dört kart vardır. Daha kalabalık panolara geçildiğinde de aynı kural geçerlidir. Eşleşmeyi anlamak için kartın rengine güvenmek gerekmez; hem simge hem de adı görünür. Tamamlanan bölümlere bölüm listesinden yeniden dönüp tanıdık bir temayı seçebilirsiniz.",
+    "Oyun, bir resmi tanımak ile onun yerini hatırlamak arasındaki farkı deneme fırsatı sunar. Çocuğunuz baykuşu tanıyabilir ama hangi sırada gördüğünden henüz emin olmayabilir. Doğru kartı işaret etmek yerine “Hatırladığın köşeyi tarif eder misin?” diye sorabilirsiniz. Başka bir turda siz kartı açın, o da gördüğü resmi ve yerini söylesin. Tahta karıştığında önceki yerleri bırakıp yeni bir düzen kurmak da oyunun bir parçasıdır. Amaç bir hafıza ölçümü yapmak değildir; bir tahmin kurmak, sonucu görmek ve sonraki hamlede bu bilgiyi kullanmaktır."
+  ]
+},
   "snake": {
     "title": "Yılan Oyunu",
     "paras": [

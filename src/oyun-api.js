@@ -1,3 +1,4 @@
+import {memoryPairs} from "./hafiza-bahcesi.js";
 // Only the games host routes here. Public responses never include raw ideas or session identifiers.
 const schema = [
   "CREATE TABLE IF NOT EXISTS nick_reviews (nick TEXT PRIMARY KEY, status INTEGER NOT NULL)",
@@ -12,7 +13,7 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, used INTEGER, expires INTEGER)"
 ];
 let ready;
-const ranks = ['snake70','snake100','snake150','flight','rings','chase','mail','school'];
+const ranks = ['snake70','snake100','snake150','flight','rings','chase','mail','school','memory'];
 const clean = (s,max) => typeof s==="string" && s.trim().length<=max ? s.trim().replace(/\s+/g,' ') : '';
 const hasContact = s => /@|(?:\D*\d){7}|https?:|www\.|\.(?:com|net|org|tr)\b|(?:telefonum|adresim|soyadım|okulum|whatsapp|instagram|discord|tiktok)\b/iu.test(s);
 const okInt = (v,min,max) => Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -39,6 +40,7 @@ function calculate(game,level,value,ms){
     if(value<3000||value>(122-level*2)*1000||value>elapsed)return null;
     return level*1000000+200000-value;
   }
+  if(game==="memory")return value===memoryPairs[level-1]?level*100:null;
   if(game==="school"){
     // Both legs must be completed. Time never adds points.
     const gates=level<=5?2:level<=10?4:6;
@@ -137,10 +139,10 @@ export async function gamesApi(request,env){
     }
     if(operation==="start"){
       const level=b.level;
-      if(!okInt(level,1,game==="mail"?10:game==="chase"||game==="school"?13:1))return error();
+      if(!okInt(level,1,game==="mail"?10:game==="chase"||game==="school"||game==="memory"?13:1))return error();
       if(level>1){
         const prev=await q("SELECT points FROM best WHERE player=? AND game=? AND period=0",id,game).first();
-        const min=game==="mail"?(level-1)*(level+4)/2:(level-1)*(game==="school"?100:1000000);
+        const min=game==="mail"?(level-1)*(level+4)/2:(level-1)*(game==="school"||game==="memory"?100:1000000);
         if((prev?.points||0)<min)return error("Sıralama için önceki bölümleri bu tarayıcıda tamamla.");
       }
       const ticket=crypto.randomUUID();
