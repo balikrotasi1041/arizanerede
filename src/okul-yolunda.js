@@ -361,7 +361,7 @@ let homeward=0;
 function save(){
   try{localStorage.setItem(gameSave,JSON.stringify({done,homeward,sound}))}catch{}
 }
-function wake(){
+function wake(){if(window.familyMuted)return;
   if(!sound)return;
   try{
     const Context=window.AudioContext||window.webkitAudioContext;
@@ -369,7 +369,7 @@ function wake(){
     if(audio && audio.state==="suspended")audio.resume().catch(()=>{});
   }catch{}
 }
-function tune(notes,spacing=.12){
+function tune(notes,spacing=.12){if(window.familyMuted)return;
   if(!sound||!audio||audio.state!=="running")return;
   notes.forEach((hz,i)=>{
     const t=audio.currentTime+i*spacing,o=audio.createOscillator(),g=audio.createGain();

@@ -5,6 +5,7 @@ const ALLOWED_HOSTS = new Set(["arizanerede.com","www.arizanerede.com","bindoluo
 
 function analyticsResponse(request,response,env) {
   const url=new URL(request.url);
+  if (["bindoluoyun.com","www.bindoluoyun.com"].includes(url.hostname)) return response;
   const contentType = response.headers.get("content-type") || "";
   if (url.pathname==="/"||url.pathname==="/oyunlar"||url.pathname.startsWith("/oyunlar/")) return response;
   if (url.pathname==="/admin"||url.pathname.startsWith("/admin/")||!contentType.includes("text/html")) return response;

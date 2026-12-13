@@ -1,5 +1,6 @@
 // Only the games host routes here. Public responses never include raw ideas or session identifiers.
 const schema = [
+  "CREATE TABLE IF NOT EXISTS nick_reviews (nick TEXT PRIMARY KEY, status INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS profiles (id TEXT PRIMARY KEY, nick INTEGER, avatar INTEGER, joined INTEGER DEFAULT 0, created INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS runs (player TEXT, game TEXT, ticket TEXT, level INTEGER, started INTEGER, PRIMARY KEY(player,game))",
   "CREATE TABLE IF NOT EXISTS best (game TEXT, period INTEGER, player TEXT, points INTEGER, stamp INTEGER, PRIMARY KEY(game,period,player))",
@@ -82,6 +83,10 @@ export async function gamesApi(request,env){
     }
     if(operation==="review"){
       if(typeof b.key!=="string"||!/^[0-9a-f]{48}$/.test(b.key)||!await q("SELECT 1 FROM private_settings WHERE id=1 AND review_key=?",b.key).first())return error("Yönetim anahtarı geçersiz.",403);
+      if(b.reviewNick!==undefined){
+        if(typeof b.reviewNick!=="string"||b.reviewNick.length>64||typeof b.approve!=="boolean")return error();
+        await q("INSERT INTO nick_reviews(nick,status) VALUES(?,?) ON CONFLICT(nick) DO UPDATE SET status=excluded.status",b.reviewNick,b.approve?1:0).run();
+      }
       if(b.id!==undefined){
         const label=clean(b.label,50),link=clean(b.link,100);
         if(!okInt(b.id,1,1e10)||!okInt(b.status,-1,3))return error();
@@ -90,7 +95,8 @@ export async function gamesApi(request,env){
         if(b.status===-1)await q("DELETE FROM ideas WHERE id=?",b.id).run();
         else await q("UPDATE ideas SET public_title=?,status=?,link=? WHERE id=?",label,b.status,b.status===3?link:"",b.id).run();
       }
-      return reply({items:(await q("SELECT * FROM ideas WHERE status<>0 OR created>=? ORDER BY id DESC LIMIT 100",now-30*day).all()).results});
+      const names=(await q("SELECT DISTINCT p.nick FROM profiles p WHERE p.joined=1 AND typeof(p.nick)='text' AND NOT EXISTS(SELECT 1 FROM nick_reviews n WHERE n.nick=p.nick) ORDER BY p.nick LIMIT 100").all()).results.map(row=>row.nick);
+      return reply({names,items:(await q("SELECT * FROM ideas WHERE status<>0 OR created>=? ORDER BY id DESC LIMIT 100",now-30*day).all()).results});
     }
     const game=b.game;
     if(!ranks.includes(game))return error();
@@ -99,7 +105,7 @@ export async function gamesApi(request,env){
     if(operation==="board"){
       const period=b.week?week:0;
       const [board,me,records]=await db.batch([
-        q("SELECT p.nick,p.avatar,substr(p.id,1,5) AS code,s.points,p.id=? AS mine FROM best s JOIN profiles p ON p.id=s.player WHERE s.game=? AND s.period=? AND p.joined=1 ORDER BY s.points DESC,s.stamp,p.id LIMIT 10",id,game,period),
+        q("SELECT CASE WHEN typeof(p.nick)='integer' OR EXISTS(SELECT 1 FROM nick_reviews n WHERE n.nick=p.nick AND n.status=1) THEN p.nick ELSE 'Oyuncu' END AS nick,p.avatar,substr(p.id,1,5) AS code,s.points,p.id=? AS mine FROM best s JOIN profiles p ON p.id=s.player WHERE s.game=? AND s.period=? AND p.joined=1 ORDER BY s.points DESC,s.stamp,p.id LIMIT 10",id,game,period),
         q("SELECT nick,avatar,joined,substr(id,1,5) AS code FROM profiles WHERE id=?",id),
         q("SELECT period,points FROM best WHERE player=? AND game=? AND period IN (0,?)",id,game,week)
       ]);
