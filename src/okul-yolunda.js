@@ -160,8 +160,19 @@ h2{font-weight:950;font-size:1.68rem;line-height:1.1;letter-spacing:-.8px;margin
     <div class="stage" id="stageBox">
       <svg id="town" viewBox="0 0 1120 536" preserveAspectRatio="none" role="img" aria-label="Ömer Ali'nin evi, kaldırımlar, yaya ışıkları, çizgili geçitler ve okul">
         ${schoolArt}
+        <defs><g id="dilan" stroke="#35425a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <ellipse cy="0" rx="13" ry="3" fill="#73584d" opacity=".22" stroke="none"/>
+          <path d="M-7-19v16h5l3-15 2 15h5v-16" fill="#263f62"/><path d="M-7-4h5v4h-9q0-3 4-4m10 0h5q4 1 4 4H3z" fill="#42364a"/>
+          <path d="M-7-39q6-5 14 0l5 22h-24z" fill="#78519c"/><path d="m-4-40 4 7 4-7" fill="#fff7ef"/>
+          <path d="m6-37 7 5 5-8" fill="none" stroke="#78519c" stroke-width="6"/><circle cx="19" cy="-42" r="3.4" fill="#ffe4d4"/>
+          <path d="m-7-35-6 13" stroke="#78519c" stroke-width="6"/><rect x="-17" y="-27" width="10" height="13" rx="2" fill="#e5ac57"/>
+          <path d="M-11-45q-4-24 10-24 16-1 12 25z" fill="#11bbca"/>
+          <ellipse cy="-53" rx="9.5" ry="12" fill="#ffe4d4"/><path d="M-11-55q-1-14 10-14 12-1 13 14-8-2-11-8-3 6-12 8z" fill="#21d4dc"/>
+          <g fill="#35425a" stroke="none"><circle cx="-3.6" cy="-53" r="1.1"/><circle cx="3.6" cy="-53" r="1.1"/></g><path d="M-3-48q3 3 6 0" fill="none"/>
+        </g></defs>
         <g id="world">
           <g id="street"></g>
+          <use id="dilanAtSchool" href="#dilan" visibility="hidden" pointer-events="none"/>
           <g id="traffic"></g>
           <g id="guide"></g>
           <g id="objects"></g>
@@ -487,6 +498,9 @@ function buildLeg(index,home,prepare){
   $("town").setAttribute("aria-label",name+". "+(back?"Okuldan eve":"Evden okula")+". "+count+" yaya geçidi.");
   $("town").classList.toggle("autumn",level===5||level===9||level===11);
   $("street").innerHTML=drawStreet(map,back,level);
+  $("dilanAtSchool").setAttribute("transform","translate("+(map.width-97)+" 185) scale(.78)");
+  $("dilanAtSchool").setAttribute("visibility",home?"visible":"hidden");
+  if(home)say("Dilan öğretmen seni okuldan uğurladı","Geçitleri kullanarak eve dön.",6);
   $("effect").innerHTML="";lights(false);makeCars();createHazards(items);
   textOf("stage","Bölüm "+level+" / "+lastChapter);textOf("district",name);
   textOf("keys",prepare?"Hazırlanmak için montu ve çantayı seç.":"Ok tuşları veya WASD ile yürü. Boşlukla yolu kontrol et ve geç.");
@@ -733,7 +747,9 @@ function arrive(){
     try{sessionStorage.setItem("bdo.morning",String(morningBonus))}catch{}
     if(level===done+1){homeward=level;save()}
     tune([660,880,660,880],.21);
-    openPanel("Zilden önce yetiştin!","<p>Ömer Ali okulda. Montu ve çantası yanında.</p><p>Dersler bitti. Şimdi aynı kurallarla eve dön.</p>","Eve dön",()=>buildLeg(level,true,false));
+    $("dilanAtSchool").setAttribute("visibility","visible");
+    const welcomeArt='<svg aria-hidden="true" width="170" height="116" viewBox="-114 -153 228 163" style="display:block;margin:auto"><use href="#school"/><use href="#dilan" transform="translate(13 8) scale(.78)"/></svg>';
+    openPanel("Zilden önce yetiştin!",welcomeArt+"<p>Dilan Öğretmen seni okul girişinde karşıladı</p><p>Dersler bitti. Şimdi aynı kurallarla eve dön.</p>","Eve dön",()=>buildLeg(level,true,false));
     return;
   }
   window.BinOyun?.finish(morningBonus+Number(calmLeg));
@@ -838,7 +854,7 @@ window.addEventListener("resize",resize);
 restore();soundIcon();
 if(back){homeward=level;window.BinOyun?.resume(level);try{morningBonus=Number(sessionStorage.getItem("bdo.morning"))===1?1:0}catch{}}
 buildLeg(level,back,!back);
-if(back)openPanel("Okul çıkışı","Dersler bitti. Geçitleri kullanarak Ömer Ali’yi eve götür.","Eve dön",null);
+if(back)openPanel("Okul çıkışı","Dilan öğretmen seni okuldan uğurladı. Dersler bitti. Geçitleri kullanarak Ömer Ali’yi eve götür.","Eve dön",null);
 requestAnimationFrame(frame);
 })();
 </script>
