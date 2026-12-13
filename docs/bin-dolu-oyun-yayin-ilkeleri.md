@@ -9,3 +9,5 @@ Bu ölçütler bindoluoyun.com üzerindeki her yeni oyun, içerik ve güncelleme
 - Her oyun sayfasında en az 250 kelimelik özgün, görünür ve oyuna özel rehber bulunur. Amaç, gerçek kontroller, çocuklara uygunluk ve beceri pratiği somut örneklerle açıklanır. Klinik veya garantili gelişim sonucu vaat edilmez.
 - Aile ayarları, sıralamasız oyun ve mahremiyet açıklamaları yeni işlevlerle birlikte kontrol edilir. Yeni veri işleme gerektiren bir değişiklikte gereklilik değerlendirilir ve bilgilendirme güncellenir.
 - Ebeveyn güveni sayfasının her vaadi yeni sürümde de sağlanır. Teknik denetimle birlikte içerik incelemesi yapılır.
+
+- Her yeni oyunun kartına oynanışına göre bir ana kategori atanır. Uygun mevcut kategori tercih edilir. Yeni bir tür gerektiğinde ilk oyunuyla birlikte kategori listesine girer.
