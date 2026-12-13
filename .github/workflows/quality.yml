@@ -41,5 +41,7 @@ jobs:
         run: node scripts/verify-seo.mjs
       - name: Validate URL contract
         run: node scripts/verify-url-contract.mjs
+      - name: Validate game guides
+        run: node scripts/verify-game-guides.mjs
       - name: Validate dry deploy
         run: pnpm exec wrangler deploy --dry-run
