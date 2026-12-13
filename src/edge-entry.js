@@ -56,6 +56,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!ALLOWED_HOSTS.has(url.hostname.toLowerCase())) return hostRejected();
+    if ((url.hostname === "bindoluoyun.com" || url.hostname === "www.bindoluoyun.com") && (request.method === "GET" || request.method === "HEAD") && url.pathname === "/yandex_dc07b26a52d693dc.html") {
+      return new Response(request.method === "HEAD" ? null : "<html>\n    <head>\n        <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">\n    </head>\n    <body>Verification: dc07b26a52d693dc</body>\n</html>", {headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache","x-content-type-options":"nosniff"}});
+    }
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname === `/${INDEXNOW_KEY}.txt`) {
       return new Response(request.method === "HEAD" ? null : `${INDEXNOW_KEY}\n`, {headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=86400","x-content-type-options":"nosniff"}});
     }
