@@ -1,3 +1,4 @@
+import {appHead,appTools} from "./oyun-uygulama.js";
 const shared = String.raw`(function(){
 "use strict";
 const mount=document.getElementById("oyun-kulubu");
@@ -152,13 +153,13 @@ function widget(script,game=""){
   return '<div id="oyun-kulubu" data-game="'+game+'" style="display:block;width:min('+(game?"820px,95%":"100%,1120px")+');margin:24px auto 44px;scroll-margin-top:16px"></div><script>'+(game?'if(!window.familyPrivate){'+shared+script+'}else{document.getElementById("oyun-kulubu").remove()}':shared+script)+'</script>';
 }
 export function withScores(html,game){
-  const widgetHtml='<a href="/#aile" style="display:block;text-align:center;margin:12px;color:inherit">Aile ayarları</a>'+widget(scoreUi,game);
+  const widgetHtml=appTools+'<a href="/#aile" style="display:block;text-align:center;margin:12px;color:inherit">Aile ayarları</a>'+widget(scoreUi,game);
   // Mount after the controls, before any game initialization or checkpoint restore.
-  return html.replace("<script>",()=>widgetHtml+"<script>").replace("</head>",()=>familyScript(game)+"</head>");
+  return html.replace("<script>",()=>widgetHtml+"<script>").replace("</head>",()=>appHead+familyScript(game)+"</head>");
 }
 export function withIdeas(html){
-  return html.replace("</head>",()=>familyScript("")+"</head>").replace('<a href="#nasil-yapiliyor">Nasıl yapıyoruz?</a>','<a href="#oyun-kulubu">Fikrini gönder</a>')
+  return html.replace("</head>",()=>appHead+familyScript("")+"</head>").replace('<a href="#nasil-yapiliyor">Nasıl yapıyoruz?</a>','<a href="#oyun-kulubu">Fikrini gönder</a>')
     .replace('Oyun köşesine göz at</a>', 'Oyun köşesine göz at</a> <a class="primary-link" style="background:#ffce56;color:#172342;margin-top:12px" href="#oyun-kulubu">💡 Oyun fikrini gönder</a>')
-    .replace('<section class="process-section"',()=>widget(ideaUi)+'<section class="process-section"');
+    .replace('<section class="process-section"',()=>appTools+widget(ideaUi)+'<section class="process-section"');
 }
 export const reviewPage='<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Fikir kutusu | Bin Dolu Oyun</title></head><body style="margin:auto;max-width:720px;padding:12px;background:#eef4ff">'+widget(manager)+'</body></html>';
