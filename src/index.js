@@ -1,5 +1,6 @@
 import {penaltyHtml,penaltyPreview} from "./penalti-atma.js";
 import {basketHtml,basketPreview} from "./basket-atma.js";
+import {paintHtml,paintPreview} from "./minik-ressam.js";
 import {memoryHtml,memoryPreview} from "./hafiza-bahcesi.js";
 import {trustPage} from "./oyun-rehberleri.js";
 import {appAsset,legalPage} from "./oyun-uygulama.js";
@@ -127,10 +128,13 @@ export default {async fetch(request,env={}){
     const asset=appAsset(path);if(asset)return asset;
     if(path==="/oyunlar/penalti-atma")return redirect("https://bindoluoyun.com/oyunlar/penalti-atma/"+url.search);
     if(path==="/oyunlar/basket-atma")return redirect("https://bindoluoyun.com/oyunlar/basket-atma/"+url.search);
+    if(path==="/oyunlar/minik-ressam")return redirect("https://bindoluoyun.com/oyunlar/minik-ressam/"+url.search);
     if(path==="/oyunlar/penalti-atma/")return gameHtml(withScores(penaltyHtml,"penalty"));
     if(path==="/oyunlar/basket-atma/")return gameHtml(withScores(basketHtml,"basket"));
+    if(path==="/oyunlar/minik-ressam/")return gameHtml(withScores(paintHtml,"paint"));
     if(path==="/oyunlar/penalti-atma/saha.svg")return new Response(penaltyPreview,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
     if(path==="/oyunlar/basket-atma/saha.svg")return new Response(basketPreview,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
+    if(path==="/oyunlar/minik-ressam/kitap.svg")return new Response(paintPreview,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
     if(path==="/oyunlar/hafiza-bahcesi")return redirect("https://bindoluoyun.com/oyunlar/hafiza-bahcesi/"+url.search);
     if(path==="/oyunlar/hafiza-bahcesi/")return gameHtml(withScores(memoryHtml,"memory"));
     if(path==="/oyunlar/hafiza-bahcesi/pano.svg")return new Response(memoryPreview,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
@@ -138,7 +142,7 @@ export default {async fetch(request,env={}){
     if(path==="/ebeveyn-guveni/")return html(trustPage);
     if(path==="/bilgilendirme"||path==="/bilgilendirme/")return html(legalPage);
     if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://bindoluoyun.com/sitemap.xml\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
-    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-ressam/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
     if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return gameHtml(withIdeas(renderGamePortal()));
     if(path==="/oyunlar/fikir-kutusu/")return adminHtml(reviewPage);
     if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return gameHtml(withScores(snakeGameHtml,"snake"));
