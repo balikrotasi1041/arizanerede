@@ -13,7 +13,7 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, used INTEGER, expires INTEGER)"
 ];
 let ready;
-const ranks = ['snake70','snake100','snake150','flight','rings','chase','mail','school','memory'];
+const ranks = ['snake70','snake100','snake150','flight','rings','chase','mail','school','memory','penalty'];
 const clean = (s,max) => typeof s==="string" && s.trim().length<=max ? s.trim().replace(/\s+/g,' ') : '';
 const hasContact = s => /@|(?:\D*\d){7}|https?:|www\.|\.(?:com|net|org|tr)\b|(?:telefonum|adresim|soyadım|okulum|whatsapp|instagram|discord|tiktok)\b/iu.test(s);
 const okInt = (v,min,max) => Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -40,6 +40,7 @@ function calculate(game,level,value,ms){
     if(value<3000||value>(122-level*2)*1000||value>elapsed)return null;
     return level*1000000+200000-value;
   }
+  if(game==="penalty")return value<=10 && elapsed>=15000 ? value : null;
   if(game==="memory")return value===memoryPairs[level-1]?level*100:null;
   if(game==="school"){
     // Both legs must be completed. Time never adds points.
