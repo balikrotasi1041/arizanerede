@@ -7,6 +7,7 @@ export const sharePanel="<aside id=\"bdo-share\" class=\"bdo-panel\" aria-labell
 export const installPanel="<aside id=\"bdo-install\" class=\"bdo-panel\" aria-labelledby=\"bdo-install-title\"><img src=\"/simge-192.png\" width=\"62\" height=\"62\" alt=\"\"><div><strong id=\"bdo-install-title\">Oyunlar ana ekranında</strong><p>Bin Dolu Oyun’u ana ekrana ekleyin. İlk indirme internet bağlantısıyla tamamlandığında çocuklarınız <b>internet olmadan da oynayabilir.</b></p></div><button class=\"bdo-btn\" type=\"button\" data-install><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4\"/></svg>Ana ekrana ekle</button><small role=\"status\"></small></aside>";
 export const legalLink="<a class=\"bdo-legal\" href=\"/bilgilendirme/\">Kullanım ve sorumluluk</a>";
 export function appAsset(path){
+ if(path==="/favicon.ico")path="/simge-192.png";
  let body,type;
  if(path==="/manifest.webmanifest"){body=JSON.stringify(manifest);type="application/manifest+json"}
  else if(path==="/oyun-sw.js"){body=worker;type="text/javascript; charset=utf-8"}
