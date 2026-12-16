@@ -91,8 +91,8 @@ function run(jobs,point,scenes,flame){
    }requestAnimationFrame(frame)
   }step()
  }
- let targets=[];
- function arrival(){view('fire');note(523,.18);note(659,.23,.16);targets=job<2?[[620,290]]:job<5?[[510,281],[725,294]]:[[477,286],[646,264],[793,305]];
+ let targets=[],pending=[];
+ function arrival(){pending=[];view('fire');note(523,.18);note(659,.23,.16);targets=job<2?[[620,290]]:job<5?[[510,281],[725,294]]:[[477,286],[646,264],[793,305]];
   el('background').innerHTML=scenes[job];el('targets').innerHTML=targets.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')" data-fire="'+i+'" role="button" tabindex="0" aria-label="'+(i+1)+'. aleve su sık"><rect x="-60" y="-105" width="120" height="130" fill="transparent"/><g transform="scale(1.55)"><g class="flicker">'+flame+'</g></g></g>').join('');
   el('status').textContent='Hortum hazır';el('hint').textContent='Hortumu sürükleyip alevin üzerinde bırak veya aleve dokun.';el('stream').setAttribute('d','');
   el('targets').querySelectorAll('[data-fire]').forEach(b=>{b.onclick=()=>spray(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spray(b)}}})
@@ -112,7 +112,7 @@ function run(jobs,point,scenes,flame){
   if(hit>=0)spray(el('targets').querySelectorAll('[data-fire]')[hit]);else el('hint').textContent='Suyu aleve doğru sürükle, alevin üzerinde bırak.';
  };
  function spray(b){
-  const i=Number(b.dataset.fire);if(mode!=='fire'||busy||wet.has(i))return;busy=true;
+  const i=Number(b.dataset.fire);if(mode!=='fire'||wet.has(i))return;if(busy){if(!pending.includes(b))pending.push(b);return}busy=true;
   const [x,y]=targets[i],t=performance.now();
   function frame(now){const p=Math.min(1,(now-t)/(reduced?180:830));el('stream').setAttribute('d','M284 279 Q'+((x+284)/2)+' '+(Math.min(y,279)-78+Math.sin(p*21)*4)+' '+x+' '+(y-26));b.style.opacity=1-p;
    if(p<1){requestAnimationFrame(frame);return}b.style.visibility='hidden';wet.add(i);busy=false;el('stream').setAttribute('d','');
@@ -120,7 +120,7 @@ function run(jobs,point,scenes,flame){
     const badges={1:'Hortum ustası',4:'Su ikmali ustası',7:'Mahalle kahramanı'};
     if(badges[job])el('award').innerHTML='<g transform="translate(480 79)"><rect x="-148" y="-27" width="296" height="54" rx="27" fill="#234d4b"/><circle cx="-115" cy="0" r="18" fill="#f3c560"/><path d="m-115-12 3 8 9 1-7 5 2 8-7-5-7 5 2-8-7-5 9-1Z" fill="#aa642e"/><text x="13" y="7" text-anchor="middle" font-family="system-ui" font-size="23" font-weight="700" fill="#fff1c9">'+badges[job]+'</text></g>';
     note(523,.18);note(659,.18,.15);note(784,.34,.29);el('status').textContent=job===7?'Sekiz çağrı tamamlandı!':'Yangın söndü!';el('hint').textContent=job===7?'Kıyı mahallesindeki bütün duraklara yardım ettin.':jobs[job][0]+' yeniden güvende.';el('continue').textContent=job===7?'Yeniden oyna':'Sonraki çağrı →';el('continue').focus({preventScroll:true})}
-   else{el('status').textContent=wet.size+' / '+targets.length+' alev söndü';el('targets').querySelector('[data-fire]:not([style*="hidden"])')?.focus({preventScroll:true})}
+   else{el('status').textContent=wet.size+' / '+targets.length+' alev söndü';el('targets').querySelector('[data-fire]:not([style*="hidden"])')?.focus({preventScroll:true});while(pending.length&&!busy)spray(pending.shift())}
   }requestAnimationFrame(frame)
  }
  dots.forEach(b=>b.onclick=()=>drive(Number(b.dataset.road)));dir.forEach(b=>b.onclick=()=>drive(at+Number(b.dataset.step)));
