@@ -1,3 +1,4 @@
+import {withSiteLogo} from './site-logo.js';
 import {characterImages} from "./omer-ali-gorselleri.js";
 import {robotHtml,robotPortrait,robotCover} from "./robot-atolyesi.js";
 import {penaltyHtml,penaltyPreview} from "./penalti-atma.js";
@@ -127,7 +128,7 @@ export default {async fetch(request,env={}){
   if(url.hostname==="www.arizanerede.com")return redirect(`${SITE_ORIGIN}${url.pathname}${url.search}`);
 
   if(url.hostname==="bindoluoyun.com"){
-    const gameHtml=body=>{const response=html(body);response.headers.set("content-security-policy",response.headers.get("content-security-policy")+"; worker-src 'self'");return response};
+    const gameHtml=(body,status=200)=>{const response=html(withSiteLogo(body),status);response.headers.set("content-security-policy",response.headers.get("content-security-policy")+"; worker-src 'self'");return response};
     const asset=appAsset(path);if(asset)return asset;
     const characterMatch=path.match(/^\/karakterler\/omer-ali-([a-z]+)-v1\.jpg$/);
     if(characterMatch && Object.hasOwn(characterImages,characterMatch[1])){
@@ -156,12 +157,12 @@ export default {async fetch(request,env={}){
     if(path==="/oyunlar/hafiza-bahcesi/")return gameHtml(withScores(memoryHtml,"memory"));
     if(path==="/oyunlar/hafiza-bahcesi/pano.svg")return new Response(memoryPreview,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
     if(path==="/ebeveyn-guveni")return redirect("https://bindoluoyun.com/ebeveyn-guveni/");
-    if(path==="/ebeveyn-guveni/")return html(trustPage);
-    if(path==="/bilgilendirme"||path==="/bilgilendirme/")return html(legalPage);
+    if(path==="/ebeveyn-guveni/")return gameHtml(trustPage);
+    if(path==="/bilgilendirme"||path==="/bilgilendirme/")return gameHtml(legalPage);
     if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://bindoluoyun.com/sitemap.xml\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
     if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-ressam/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-itfaiyeci/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/robot-atolyesi/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
     if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return gameHtml(withIdeas(renderGamePortal()));
-    if(path==="/oyunlar/fikir-kutusu/")return adminHtml(reviewPage);
+    if(path==="/oyunlar/fikir-kutusu/")return adminHtml(withSiteLogo(reviewPage));
     if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return gameHtml(withScores(snakeGameHtml,"snake"));
     if(path==="/oyunlar/ucak-oyunu"||path==="/oyunlar/ucak-oyunu/")return gameHtml(withScores(airplaneGameHtml,"flight"));
     if(path==="/oyunlar/ucak-simulatoru"||path==="/oyunlar/ucak-simulatoru/")return gameHtml(withScores(airplaneSimulatorHtml,"rings"));
@@ -170,7 +171,7 @@ export default {async fetch(request,env={}){
     if(path==="/oyunlar/omer-ali-okul-yolunda")return redirect(`https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/${url.search}`);
     if(path==="/oyunlar/omer-ali-okul-yolunda/")return gameHtml(withScores(schoolGameHtml,"school"));
     if(path==="/oyunlar/omer-ali-okul-yolunda/mahalle.svg")return new Response(schoolPreviewSvg,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
-    return html(renderGameNotFound(),404);
+    return gameHtml(renderGameNotFound(),404);
   }
 
   if(url.hostname==="arizanerede.com"&&path==="/")return html(renderHome());
