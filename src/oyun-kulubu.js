@@ -1,3 +1,4 @@
+import {withCharacter} from "./omer-ali-karakterleri.js";
 import {gameGuide} from "./oyun-rehberleri.js";
 import {appHead,sharePanel,installPanel,legalLink} from "./oyun-uygulama.js";
 const shared = String.raw`(function(){
@@ -157,6 +158,7 @@ function widget(script,game=""){
   return '<div id="oyun-kulubu" data-game="'+game+'" style="display:block;width:min('+(game?"820px,95%":"100%,1120px")+');margin:24px auto 44px;scroll-margin-top:16px"></div><script>'+(game?'if(!window.familyPrivate){'+shared+script+'}else{document.getElementById("oyun-kulubu").remove()}':shared+script)+'</script>';
 }
 export function withScores(html,game){
+  html=withCharacter(html,game);
   const widgetHtml=sharePanel+'<a href="/#aile" style="display:block;text-align:center;margin:12px;color:inherit">Aile ayarları</a>'+((game==="paint"||game==="fire"||game==="robot")?"":widget(scoreUi,game))+installPanel+gameGuide(game)+legalLink;
   // Mount after the controls, before any game initialization or checkpoint restore.
   return html.replace("<script>",()=>widgetHtml+"<script>").replace("</head>",()=>appHead+'<style>#oyun-rehberi{box-sizing:border-box;display:block;width:min(94%,820px);margin:28px auto;padding:clamp(16px,4vw,36px);border:1px solid #d8e2e9;border-radius:18px;background:#fff;color:#20354d;text-align:left;line-height:1.65;font-family:system-ui,sans-serif}#oyun-rehberi h2,#oyun-rehberi h3{color:#173454;margin:1em 0 .45em;line-height:1.25}#oyun-rehberi p{color:#20354d;margin:0 0 1em;font:16px/1.65 system-ui,sans-serif}#oyun-rehberi a{color:#16558b;text-decoration:underline}</style>'+familyScript(game)+"</head>");

@@ -1,3 +1,4 @@
+import {characterImages} from "./omer-ali-gorselleri.js";
 import {robotHtml,robotPortrait,robotCover} from "./robot-atolyesi.js";
 import {penaltyHtml,penaltyPreview} from "./penalti-atma.js";
 import {basketHtml,basketPreview} from "./basket-atma.js";
@@ -128,6 +129,11 @@ export default {async fetch(request,env={}){
   if(url.hostname==="bindoluoyun.com"){
     const gameHtml=body=>{const response=html(body);response.headers.set("content-security-policy",response.headers.get("content-security-policy")+"; worker-src 'self'");return response};
     const asset=appAsset(path);if(asset)return asset;
+    const characterMatch=path.match(/^\/karakterler\/omer-ali-([a-z]+)-v1\.jpg$/);
+    if(characterMatch && Object.hasOwn(characterImages,characterMatch[1])){
+      const bytes=Uint8Array.from(atob(characterImages[characterMatch[1]]),c=>c.charCodeAt(0));
+      return new Response(request.method==="HEAD"?null:bytes,{headers:securityHeaders(new Headers({"content-type":"image/jpeg","cache-control":"public, max-age=31536000, immutable"}))});
+    }
     if(path==="/oyunlar/penalti-atma")return redirect("https://bindoluoyun.com/oyunlar/penalti-atma/"+url.search);
     if(path==="/oyunlar/basket-atma")return redirect("https://bindoluoyun.com/oyunlar/basket-atma/"+url.search);
     if(path==="/oyunlar/minik-ressam")return redirect("https://bindoluoyun.com/oyunlar/minik-ressam/"+url.search);
