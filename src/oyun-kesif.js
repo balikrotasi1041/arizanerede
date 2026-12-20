@@ -121,7 +121,7 @@ export function discoveryHead(html,id){
 
 export function explore(id){
  const info=pages[id];
- const task=info?.[2]?'<section><h3>'+info[2]+'</h3><p>'+info[3]+'</p></section>':'';
+ const task=info?.[2]?'<aside style="padding:16px 20px;background:#edf7ff;border-radius:14px;margin:18px 0"><strong>'+info[2]+'</strong><p style="margin:6px 0 0">'+info[3]+'</p></aside>':'';
  const links=Object.entries(collections).filter(([,c])=>c.items.some(([key])=>key===id))
   .map(([slug,c])=>'<a href="/'+slug+'/">'+c.title+'</a>');
  links.push('<a href="/#oyunlar">Tüm çocuk oyunları</a>');
