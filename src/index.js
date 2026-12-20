@@ -1,3 +1,4 @@
+import {collectionPage} from "./oyun-kesif.js";
 import {shopHtml} from "./minik-isletmeler.js";
 import {shopImages} from "./minik-isletmeler-gorselleri.js";
 import {withSiteLogo} from './site-logo.js';
@@ -131,6 +132,11 @@ export default {async fetch(request,env={}){
 
   if(url.hostname==="bindoluoyun.com"){
     const gameHtml=(body,status=200)=>{const response=html(withSiteLogo(body),status);response.headers.set("content-security-policy",response.headers.get("content-security-policy")+"; worker-src 'self'");return response};
+    // Eski bağlantılar ve son eğik çizgisi eksik adresler tek adımda asıl sayfaya gider.
+    const normalized=path==="/oyunlar"||path==="/oyunlar/"?"/":
+      /^\/(?:oyunlar\/(?:ucak-oyunu|ucak-simulatoru|yilan|hirsiz-kovalamaca|postaci-oyunu)|ilkokul-oyunlari|meslek-oyunlari)$/.test(path)?path+"/":null;
+    if(normalized||url.protocol==="http:")return redirect("https://bindoluoyun.com"+(normalized||url.pathname)+url.search);
+    if(path==="/meslek-oyunlari/"||path==="/ilkokul-oyunlari/")return gameHtml(collectionPage(path.slice(1,-1)));
     const asset=appAsset(path);if(asset)return asset;
     const characterMatch=path.match(/^\/karakterler\/omer-ali-([a-z]+)-v1\.jpg$/);
     if(characterMatch && Object.hasOwn(characterImages,characterMatch[1])){
@@ -171,14 +177,14 @@ export default {async fetch(request,env={}){
     if(path==="/ebeveyn-guveni/")return gameHtml(trustPage);
     if(path==="/bilgilendirme"||path==="/bilgilendirme/")return gameHtml(legalPage);
     if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://bindoluoyun.com/sitemap.xml\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
-    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-ressam/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-itfaiyeci/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-isletmeler/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/robot-atolyesi/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
-    if(path==="/"||path==="/oyunlar"||path==="/oyunlar/")return gameHtml(withIdeas(renderGamePortal()));
+    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-ressam/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-itfaiyeci/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-isletmeler/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/robot-atolyesi/</loc></url><url><loc>https://bindoluoyun.com/meslek-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/ilkokul-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/")return gameHtml(withIdeas(renderGamePortal()));
     if(path==="/oyunlar/fikir-kutusu/")return adminHtml(withSiteLogo(reviewPage));
-    if(path==="/oyunlar/yilan"||path==="/oyunlar/yilan/")return gameHtml(withScores(snakeGameHtml,"snake"));
-    if(path==="/oyunlar/ucak-oyunu"||path==="/oyunlar/ucak-oyunu/")return gameHtml(withScores(airplaneGameHtml,"flight"));
-    if(path==="/oyunlar/ucak-simulatoru"||path==="/oyunlar/ucak-simulatoru/")return gameHtml(withScores(airplaneSimulatorHtml,"rings"));
-    if(path==="/oyunlar/hirsiz-kovalamaca"||path==="/oyunlar/hirsiz-kovalamaca/")return gameHtml(withScores(thiefChaseHtml,"chase"));
-    if(path==="/oyunlar/postaci-oyunu"||path==="/oyunlar/postaci-oyunu/")return gameHtml(withScores(postaciGameHtml,"mail"));
+    if(path==="/oyunlar/yilan/")return gameHtml(withScores(snakeGameHtml,"snake"));
+    if(path==="/oyunlar/ucak-oyunu/")return gameHtml(withScores(airplaneGameHtml,"flight"));
+    if(path==="/oyunlar/ucak-simulatoru/")return gameHtml(withScores(airplaneSimulatorHtml,"rings"));
+    if(path==="/oyunlar/hirsiz-kovalamaca/")return gameHtml(withScores(thiefChaseHtml,"chase"));
+    if(path==="/oyunlar/postaci-oyunu/")return gameHtml(withScores(postaciGameHtml,"mail"));
     if(path==="/oyunlar/omer-ali-okul-yolunda")return redirect(`https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/${url.search}`);
     if(path==="/oyunlar/omer-ali-okul-yolunda/")return gameHtml(withScores(schoolGameHtml,"school"));
     if(path==="/oyunlar/omer-ali-okul-yolunda/mahalle.svg")return new Response(schoolPreviewSvg,{headers:securityHeaders(new Headers({"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=86400"}))});
