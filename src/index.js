@@ -1,3 +1,6 @@
+import {spaceHtml} from "./uzay-kolonisi.js";
+import {colonyAtlas} from "./uzay-atlas.js";
+import {spaceImages} from "./uzay-gorselleri.js";
 import {collectionPage} from "./oyun-kesif.js";
 import {shopHtml} from "./minik-isletmeler.js";
 import {shopImages} from "./minik-isletmeler-gorselleri.js";
@@ -134,9 +137,9 @@ export default {async fetch(request,env={}){
     const gameHtml=(body,status=200)=>{const response=html(withSiteLogo(body),status);response.headers.set("content-security-policy",response.headers.get("content-security-policy")+"; worker-src 'self'");return response};
     // Eski bağlantılar ve son eğik çizgisi eksik adresler tek adımda asıl sayfaya gider.
     const normalized=path==="/oyunlar"||path==="/oyunlar/"?"/":
-      /^\/(?:oyunlar\/(?:ucak-oyunu|ucak-simulatoru|yilan|hirsiz-kovalamaca|postaci-oyunu)|ilkokul-oyunlari|meslek-oyunlari)$/.test(path)?path+"/":null;
+      /^\/(?:oyunlar\/(?:ucak-oyunu|ucak-simulatoru|yilan|hirsiz-kovalamaca|postaci-oyunu)|ilkokul-oyunlari|meslek-oyunlari|ucak-oyunlari)$/.test(path)?path+"/":null;
     if(normalized||url.protocol==="http:")return redirect("https://bindoluoyun.com"+(normalized||url.pathname)+url.search);
-    if(path==="/meslek-oyunlari/"||path==="/ilkokul-oyunlari/")return gameHtml(collectionPage(path.slice(1,-1)));
+    if(path==="/ucak-oyunlari/"||path==="/meslek-oyunlari/"||path==="/ilkokul-oyunlari/")return gameHtml(collectionPage(path.slice(1,-1)));
     const asset=appAsset(path);if(asset)return asset;
     const characterMatch=path.match(/^\/karakterler\/omer-ali-([a-z]+)-v1\.jpg$/);
     if(characterMatch && Object.hasOwn(characterImages,characterMatch[1])){
@@ -146,6 +149,15 @@ export default {async fetch(request,env={}){
     if(path==="/oyunlar/penalti-atma")return redirect("https://bindoluoyun.com/oyunlar/penalti-atma/"+url.search);
     if(path==="/oyunlar/basket-atma")return redirect("https://bindoluoyun.com/oyunlar/basket-atma/"+url.search);
     if(path==="/oyunlar/minik-ressam")return redirect("https://bindoluoyun.com/oyunlar/minik-ressam/"+url.search);
+    if(path==="/oyunlar/uzay-kolonisi")return redirect("https://bindoluoyun.com/oyunlar/uzay-kolonisi/"+url.search);
+    if(path==="/oyunlar/uzay-kolonisi/")return gameHtml(withScores(spaceHtml,"space"));
+    if(path.startsWith("/oyunlar/uzay-kolonisi/")){
+      const file=path.slice("/oyunlar/uzay-kolonisi/".length);
+      if(file==="tesis.webp"||Object.hasOwn(spaceImages,file)){
+        const bytes=Uint8Array.from(atob(file==="tesis.webp"?colonyAtlas:spaceImages[file]),c=>c.charCodeAt(0));
+        return new Response(request.method==="HEAD"?null:bytes,{headers:securityHeaders(new Headers({"content-type":file==="tesis.webp"?"image/webp":"image/jpeg","cache-control":"public, max-age=86400"}))});
+      }
+    }
     if(path==="/oyunlar/minik-isletmeler")return redirect("https://bindoluoyun.com/oyunlar/minik-isletmeler/"+url.search);
     if(path==="/oyunlar/minik-isletmeler/")return gameHtml(withScores(shopHtml,"shops"));
     if(path.startsWith("/oyunlar/minik-isletmeler/")){
@@ -177,7 +189,7 @@ export default {async fetch(request,env={}){
     if(path==="/ebeveyn-guveni/")return gameHtml(trustPage);
     if(path==="/bilgilendirme"||path==="/bilgilendirme/")return gameHtml(legalPage);
     if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://bindoluoyun.com/sitemap.xml\n",{headers:securityHeaders(new Headers({"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}))});
-    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-ressam/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-itfaiyeci/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-isletmeler/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/robot-atolyesi/</loc></url><url><loc>https://bindoluoyun.com/meslek-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/ilkokul-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
+    if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bindoluoyun.com/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/uzay-kolonisi/</loc></url><url><loc>https://bindoluoyun.com/ucak-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/yilan/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/ucak-simulatoru/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hirsiz-kovalamaca/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/postaci-oyunu/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/omer-ali-okul-yolunda/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/hafiza-bahcesi/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/penalti-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/basket-atma/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-ressam/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-itfaiyeci/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/minik-isletmeler/</loc></url><url><loc>https://bindoluoyun.com/oyunlar/robot-atolyesi/</loc></url><url><loc>https://bindoluoyun.com/meslek-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/ilkokul-oyunlari/</loc></url><url><loc>https://bindoluoyun.com/ebeveyn-guveni/</loc></url></urlset>',{headers:securityHeaders(new Headers({"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}))});
     if(path==="/")return gameHtml(withIdeas(renderGamePortal()));
     if(path==="/oyunlar/fikir-kutusu/")return adminHtml(withSiteLogo(reviewPage));
     if(path==="/oyunlar/yilan/")return gameHtml(withScores(snakeGameHtml,"snake"));
